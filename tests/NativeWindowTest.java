@@ -3,6 +3,7 @@ package tests;
 import core.AudioManager;
 import game.GameSession;
 import game.GameState;
+import main.GameIcon;
 import main.GamePanel;
 import main.WindowMode;
 
@@ -25,6 +26,7 @@ public final class NativeWindowTest {
         AtomicReference<GamePanel> panelRef = new AtomicReference<>();
         SwingUtilities.invokeAndWait(() -> {
             JFrame frame = new JFrame("True Adventure | Fullscreen check");
+            frame.setIconImages(GameIcon.images());
             GameSession session = new GameSession(new AudioManager(false));
             GamePanel panel = new GamePanel(session);
             frameRef.set(frame);
@@ -49,6 +51,7 @@ public final class NativeWindowTest {
                             "Fullscreen must fill the selected monitor");
                     check(panel.getWidth() == frame.getWidth() && panel.getHeight() == frame.getHeight(),
                             "Fullscreen game content must use the entire monitor");
+                    check(!frame.getIconImages().isEmpty(), "Fullscreen lost the player icon");
                     check(session.state() == GameState.PLAYING, "Fullscreen incorrectly paused the game");
                     mode.toggle();
                     after(250, () -> {
