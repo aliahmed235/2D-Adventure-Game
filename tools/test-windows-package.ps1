@@ -197,6 +197,37 @@ function Test-NativeLauncher([string]$Executable, [string]$Runtime) {
     if ($null -ne $nativeFailure) { throw $nativeFailure }
 }
 
+function Test-NativeIcon([string]$Executable, [string]$ExpectedIconPath) {
+    Add-Type -AssemblyName System.Drawing
+    $actualIcon = [Drawing.Icon]::ExtractAssociatedIcon($Executable)
+    if ($null -eq $actualIcon) { throw 'The native launcher has no application icon.' }
+    $expectedIcon = $null
+    $actualBitmap = $null
+    $expectedBitmap = $null
+    try {
+        $expectedIcon = [Drawing.Icon]::new($ExpectedIconPath, $actualIcon.Width, $actualIcon.Height)
+        $actualBitmap = $actualIcon.ToBitmap()
+        $expectedBitmap = $expectedIcon.ToBitmap()
+        if ($actualBitmap.Size -ne $expectedBitmap.Size) { throw 'The native icon dimensions do not match.' }
+        for ($y = 0; $y -lt $expectedBitmap.Height; $y++) {
+            for ($x = 0; $x -lt $expectedBitmap.Width; $x++) {
+                $expectedPixel = $expectedBitmap.GetPixel($x, $y)
+                $actualPixel = $actualBitmap.GetPixel($x, $y)
+                if ($actualPixel.A -ne $expectedPixel.A -or
+                    ($expectedPixel.A -gt 0 -and $actualPixel.ToArgb() -ne $expectedPixel.ToArgb())) {
+                    throw 'The native launcher icon does not match the supplied player artwork.'
+                }
+            }
+        }
+        Write-Output 'Native launcher icon matches the player sprite.'
+    } finally {
+        if ($null -ne $actualBitmap) { $actualBitmap.Dispose() }
+        if ($null -ne $expectedBitmap) { $expectedBitmap.Dispose() }
+        if ($null -ne $expectedIcon) { $expectedIcon.Dispose() }
+        $actualIcon.Dispose()
+    }
+}
+
 $appImage = Get-ExistingPath $AppImagePath 'app image folder' 'Container'
 $launcher = Get-ExistingPath (Join-Path $appImage 'True Adventure.exe') 'native game launcher' 'Leaf'
 $jar = Get-ExistingPath (Join-Path $appImage 'app/game.jar') 'packaged game JAR' 'Leaf'
@@ -229,7 +260,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive = [IO.Compression.ZipFile]::OpenRead($jar)
 try {
     foreach ($entry in @('main/Main.class', 'levels/catalog.txt', 'levels/forest.properties',
-                        'Player/boy_down_1.png', 'Monster/skeletonlord_phase2_down_1.png',
+                        'Player/boy_down_1.png', 'icons/game-icon.png', 'Monster/skeletonlord_phase2_down_1.png',
                         'sounds/BlueBoyAdventure.wav')) {
         if ($null -eq $archive.GetEntry($entry)) { throw "The packaged JAR is missing $entry." }
     }
@@ -254,5 +285,6 @@ if ($NativeWindows) {
 }
 
 # This checks the actual native EXE, including jpackage's launcher/child process model.
+Test-NativeIcon -Executable $launcher -ExpectedIconPath (Join-Path $projectDir 'res/icons/game-icon.ico')
 Test-NativeLauncher -Executable $launcher -Runtime $runtimeRoot
 Write-Output 'Windows package checks passed without system Java or JAVA_HOME.'
