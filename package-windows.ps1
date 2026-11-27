@@ -1,5 +1,5 @@
 param(
-    [string]$Version = '2.0.1',
+    [string]$Version = '2.0.2',
     [switch]$Test,
     [switch]$SkipBuild
 )
@@ -8,7 +8,7 @@ $ProgressPreference = 'SilentlyContinue'
 if ($env:OS -ne 'Windows_NT' -or -not [Environment]::Is64BitOperatingSystem) {
     throw 'The Windows x64 package must be built on 64-bit Windows.'
 }
-if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw 'Use a version such as 2.0.1.' }
+if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw 'Use a version such as 2.0.2.' }
 $projectDir = $PSScriptRoot
 $buildRoot = [IO.Path]::GetFullPath((Join-Path $projectDir 'build'))
 $toolchainRoot = Join-Path $buildRoot 'toolchains'
@@ -69,7 +69,8 @@ $runtime = Join-Path $workRoot 'runtime'
 & (Join-Path $jdkDir 'bin/jlink.exe') --add-modules java.desktop --strip-debug --no-header-files --no-man-pages --compress=2 --output $runtime
 if ($LASTEXITCODE -ne 0) { throw 'Runtime creation failed.' }
 $imageRoot = Join-Path $workRoot 'image'
-& (Join-Path $jdkDir 'bin/jpackage.exe') --type app-image --name 'True Adventure' --app-version $Version --vendor 'aliahmed235' --description 'A five-map pixel adventure' --input $inputDir --main-jar game.jar --main-class main.Main --runtime-image $runtime --dest $imageRoot --java-options '-Dfile.encoding=UTF-8'
+$appIcon = Join-Path $projectDir 'res/icons/game-icon.ico'
+& (Join-Path $jdkDir 'bin/jpackage.exe') --type app-image --name 'True Adventure' --app-version $Version --vendor 'aliahmed235' --description 'A five-map pixel adventure' --input $inputDir --main-jar game.jar --main-class main.Main --runtime-image $runtime --icon $appIcon --dest $imageRoot --java-options '-Dfile.encoding=UTF-8'
 if ($LASTEXITCODE -ne 0) { throw 'Windows application packaging failed.' }
 $appDir = Join-Path $imageRoot 'True Adventure'
 $utf8 = [Text.UTF8Encoding]::new($false)
