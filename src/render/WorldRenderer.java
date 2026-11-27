@@ -29,13 +29,17 @@ public final class WorldRenderer {
                 level.height() * TILE, width, height, TILE);
         g.setColor(new Color(16, 24, 28));
         g.fillRect(0, 0, width, height);
-        int left = Math.max(0, (int) camera.x() / TILE);
-        int top = Math.max(0, (int) camera.y() / TILE);
-        int right = Math.min(level.width() - 1, (int) (camera.x() + width) / TILE);
-        int bottom = Math.min(level.height() - 1, (int) (camera.y() + height) / TILE);
+        int left = (int) Math.floor(camera.x() / TILE);
+        int top = (int) Math.floor(camera.y() / TILE);
+        int right = (int) Math.floor((camera.x() + width) / TILE);
+        int bottom = (int) Math.floor((camera.y() + height) / TILE);
         for (int row = top; row <= bottom; row++) {
             for (int col = left; col <= right; col++) {
-                var tile = session.tiles().definition(level.tileAt(col, row));
+                // Continue the map's boundary scenery when a wide/tall view exceeds a small map.
+                // Movement outside the actual map remains blocked by Level.
+                int mapCol = Math.max(0, Math.min(level.width() - 1, col));
+                int mapRow = Math.max(0, Math.min(level.height() - 1, row));
+                var tile = session.tiles().definition(level.tileAt(mapCol, mapRow));
                 g.drawImage(Assets.image(tile.texture()), camera.screenX(col * TILE),
                         camera.screenY(row * TILE), TILE, TILE, null);
             }
