@@ -10,6 +10,7 @@ public final class Main {
         SwingUtilities.invokeLater(() -> {
             try {
                 JFrame window = new JFrame("True Adventure | 2D Adventure");
+                window.setIconImages(GameIcon.images());
                 GamePanel panel = new GamePanel();
                 window.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
                 window.setResizable(false);
