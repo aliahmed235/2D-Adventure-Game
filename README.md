@@ -2,7 +2,7 @@
 
 A top-down Java adventure built from the original 2D Adventure project and its existing pixel art and audio.
 
-Explore five connected maps: Whisperwood, Sun Temple, Lost Vault, Ember Village, and King's Tomb. Find four seals, learn fireball from the sage, and beat the two-phase Crownless King. Slimes, bats, and orcs use the supplied monster animations.
+Explore five connected maps: Whisperwood, Sun Temple, Lost Vault, Ember Village, and King's Tomb. Find four seals, learn fireball from the sage, and beat the two-phase Skeleton King. Slimes, bats, and orcs use the supplied monster animations.
 
 Ember Village has an axe, pickaxe, potion merchant, breakable paths, and a rock-and-plate puzzle. King's Tomb has a rune puzzle, the final boss, and the treasure. The original forest and the field journal are retained.
 
@@ -10,9 +10,11 @@ Enter your name on the title screen before starting. Names can contain up to 16 
 
 The smaller HUD leaves more of the map visible. Press **F11** to switch between windowed and fullscreen play. The view expands to fill widescreen, ultrawide, and taller displays while keeping the pixel art in proportion. The HUD stays anchored to the screen edges and menus remain centered. The pause menu provides Resume, Inventory, How to play, Fullscreen, Sound, and Quit options; use the arrow keys or mouse to choose.
 
+The game window and Windows launcher use the player sprite as their icon.
+
 ## Download and play on Windows
 
-For players, download the **Windows x64 ZIP**: [True Adventure 2.0.1](https://github.com/aliahmed235/2D-Adventure-Game/releases/download/v2.0.1/True-Adventure-2.0.1-Windows-x64.zip).
+For players, download the **Windows x64 ZIP**: [True Adventure 2.0.2](https://github.com/aliahmed235/2D-Adventure-Game/releases/download/v2.0.2/True-Adventure-2.0.2-Windows-x64.zip).
 
 1. Use **Extract All** on the ZIP.
 2. Open the **True Adventure** folder.
@@ -20,7 +22,7 @@ For players, download the **Windows x64 ZIP**: [True Adventure 2.0.1](https://gi
 
 **Java is included. Players do not need to install Java or run an installer.** Keep the **app** and **runtime** folders beside the EXE. This package is for 64-bit Windows 10/11. Players need this ZIP only.
 
-The [release page](https://github.com/aliahmed235/2D-Adventure-Game/releases/latest) also has a standalone JAR for users who already have Java 17+ and download checksums. The unchanged runtime's [matching source archive](https://github.com/aliahmed235/2D-Adventure-Game/releases/download/v2.0.0/OpenJDK17U-jdk-sources_17.0.21_9.tar.gz) remains available with version 2.0.0.
+The [release page](https://github.com/aliahmed235/2D-Adventure-Game/releases/latest) also has an optional standalone JAR for users who already have Java 17+. The unchanged runtime's [matching source archive](https://github.com/aliahmed235/2D-Adventure-Game/releases/download/v2.0.0/OpenJDK17U-jdk-sources_17.0.21_9.tar.gz) remains available with version 2.0.0.
 
 ## Build from source
 
@@ -54,7 +56,7 @@ java -jar game.jar
 
 On Windows, **dist/2DAdventureGame.exe** is a small launcher for the packaged Java game. The build refreshes it when the installed Windows .NET Framework C# compiler is available; its source is **tools/WindowsLauncher.cs**. The game itself still uses Java 17. **dist/RUN_GAME.bat** and **play.bat** provide direct Java launch options if the optional executable cannot be rebuilt.
 
-The public Windows download uses a separate native launcher and a small bundled Eclipse Temurin runtime. To create and verify that portable package, run **.\package-windows.ps1 -Version 2.0.1 -Test**. See [the release guide](docs/RELEASING.md) for the layout, checks, and publishing steps.
+The public Windows download uses a separate native launcher and a small bundled Eclipse Temurin runtime. To create and verify that portable package, run **.\package-windows.ps1 -Version 2.0.2 -Test**. See [the release guide](docs/RELEASING.md) for the layout, checks, and publishing steps.
 
 The test command also renders the title, HUD, inventory, levels, and victory screen to **build/screenshots**. These headless checks complement a normal playthrough in the game window.
 
