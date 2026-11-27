@@ -49,17 +49,20 @@ public final class GamePanel extends JPanel implements AutoCloseable {
             @Override public void mouseClicked(MouseEvent event) {
                 requestFocusInWindow();
                 if (!SwingUtilities.isLeftMouseButton(event)) return;
-                Point point = logicalPoint(event);
+                Viewport viewport = viewport();
+                if (viewport == null) return;
+                Point point = viewport.toLogical(event.getX(), event.getY());
                 if (point == null) return;
                 switch (session.state()) {
                     case TITLE -> {
-                        if (MenuLayout.startButton(WIDTH, HEIGHT).contains(point)) {
+                        if (MenuLayout.startButton(viewport.logicalWidth(), viewport.logicalHeight()).contains(point)) {
                             // The next update commits any final typed character before starting.
                             input.trigger(KeyHandler.Action.START);
                         }
                     }
                     case PAUSED -> {
-                        int option = MenuLayout.pauseOptionAt(point.x, point.y, WIDTH, HEIGHT);
+                        int option = MenuLayout.pauseOptionAt(point.x, point.y,
+                                viewport.logicalWidth(), viewport.logicalHeight());
                         if (option >= 0) {
                             input.suppressHeldInput();
                             session.selectPauseOption(option);
@@ -67,7 +70,7 @@ public final class GamePanel extends JPanel implements AutoCloseable {
                         }
                     }
                     case CONTROLS -> {
-                        if (MenuLayout.controlsBackButton(WIDTH, HEIGHT).contains(point)) {
+                        if (MenuLayout.controlsBackButton(viewport.logicalWidth(), viewport.logicalHeight()).contains(point)) {
                             input.suppressHeldInput();
                             session.closeControls();
                         }
@@ -79,14 +82,16 @@ public final class GamePanel extends JPanel implements AutoCloseable {
         });
         addMouseMotionListener(new MouseMotionAdapter() {
             @Override public void mouseMoved(MouseEvent event) {
-                Point point = logicalPoint(event);
+                Viewport viewport = viewport();
+                Point point = viewport == null ? null : viewport.toLogical(event.getX(), event.getY());
                 boolean actionable = false;
                 if (point != null) {
                     switch (session.state()) {
-                        case TITLE -> actionable = MenuLayout.startButton(WIDTH, HEIGHT).contains(point);
-                        case CONTROLS -> actionable = MenuLayout.controlsBackButton(WIDTH, HEIGHT).contains(point);
+                        case TITLE -> actionable = MenuLayout.startButton(viewport.logicalWidth(), viewport.logicalHeight()).contains(point);
+                        case CONTROLS -> actionable = MenuLayout.controlsBackButton(viewport.logicalWidth(), viewport.logicalHeight()).contains(point);
                         case PAUSED -> {
-                            int option = MenuLayout.pauseOptionAt(point.x, point.y, WIDTH, HEIGHT);
+                            int option = MenuLayout.pauseOptionAt(point.x, point.y,
+                                    viewport.logicalWidth(), viewport.logicalHeight());
                             actionable = option >= 0;
                             if (actionable) { session.selectPauseOption(option); repaint(); }
                         }
@@ -121,9 +126,9 @@ public final class GamePanel extends JPanel implements AutoCloseable {
         lastTick = System.nanoTime();
     }
 
-    private Point logicalPoint(MouseEvent event) {
+    private Viewport viewport() {
         if (getWidth() <= 0 || getHeight() <= 0) return null;
-        return Viewport.fit(getWidth(), getHeight(), WIDTH, HEIGHT).toLogical(event.getX(), event.getY());
+        return Viewport.fill(getWidth(), getHeight(), WIDTH, HEIGHT);
     }
 
     private void tick() {
@@ -140,12 +145,13 @@ public final class GamePanel extends JPanel implements AutoCloseable {
     @Override protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
         Graphics2D g = (Graphics2D) graphics.create();
-        if (getWidth() <= 0 || getHeight() <= 0) { g.dispose(); return; }
-        Viewport.fit(getWidth(), getHeight(), WIDTH, HEIGHT).apply(g);
+        Viewport viewport = viewport();
+        if (viewport == null) { g.dispose(); return; }
+        viewport.apply(g);
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        renderer.draw(g, session, WIDTH, HEIGHT);
-        ui.draw(g, WIDTH, HEIGHT);
+        renderer.draw(g, session, viewport.logicalWidth(), viewport.logicalHeight());
+        ui.draw(g, viewport.logicalWidth(), viewport.logicalHeight());
         g.dispose();
     }
 
