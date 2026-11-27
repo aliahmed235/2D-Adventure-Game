@@ -8,7 +8,7 @@ Ember Village has an axe, pickaxe, potion merchant, breakable paths, and a rock-
 
 Enter your name on the title screen before starting. Names can contain up to 16 letters, digits, spaces, hyphens, apostrophes, or underscores. Your name appears in the small health panel and the journal. The name and game progress last for the current session; they are not saved after closing the game.
 
-The smaller HUD leaves more of the map visible. Press **F11** to switch between windowed and fullscreen play. The game keeps its proportions, with borders where needed. The pause menu provides Resume, Inventory, How to play, Fullscreen, Sound, and Quit options; use the arrow keys or mouse to choose.
+The smaller HUD leaves more of the map visible. Press **F11** to switch between windowed and fullscreen play. The view expands to fill widescreen, ultrawide, and taller displays while keeping the pixel art in proportion. The HUD stays anchored to the screen edges and menus remain centered. The pause menu provides Resume, Inventory, How to play, Fullscreen, Sound, and Quit options; use the arrow keys or mouse to choose.
 
 ## Download and play on Windows
 
