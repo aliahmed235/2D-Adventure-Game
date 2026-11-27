@@ -47,6 +47,8 @@ public final class NativeWindowTest {
                             "Fullscreen did not update the window and session together");
                     check(frame.getBounds().equals(frame.getGraphicsConfiguration().getBounds()),
                             "Fullscreen must fill the selected monitor");
+                    check(panel.getWidth() == frame.getWidth() && panel.getHeight() == frame.getHeight(),
+                            "Fullscreen game content must use the entire monitor");
                     check(session.state() == GameState.PLAYING, "Fullscreen incorrectly paused the game");
                     mode.toggle();
                     after(250, () -> {
