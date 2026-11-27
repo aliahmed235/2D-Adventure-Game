@@ -61,7 +61,8 @@ if (Test-Path -LiteralPath (Join-Path $projectDir 'dist')) {
     $launcherCompiler = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
     if (Test-Path -LiteralPath $launcherCompiler) {
         $launcherOutput = Join-Path $projectDir 'dist/2DAdventureGame.exe'
-        & $launcherCompiler /nologo /target:winexe /optimize+ "/out:$launcherOutput" /reference:System.Windows.Forms.dll (Join-Path $projectDir 'tools/WindowsLauncher.cs')
+        $launcherIcon = Join-Path $projectDir 'res/icons/game-icon.ico'
+        & $launcherCompiler /nologo /target:winexe /optimize+ "/out:$launcherOutput" "/win32icon:$launcherIcon" /reference:System.Windows.Forms.dll (Join-Path $projectDir 'tools/WindowsLauncher.cs')
         if ($LASTEXITCODE -ne 0) { throw 'Windows launcher compilation failed.' }
     }
 }
